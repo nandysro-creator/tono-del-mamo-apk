@@ -127,6 +127,25 @@ button.chico{min-height:38px;padding:0 12px;font-size:14px}
 @media print{body *{visibility:hidden}#cifTxt,#cifTxt *{visibility:visible}#cifTxt{position:absolute;left:0;top:0;box-shadow:none;height:auto;overflow:visible;white-space:pre-wrap;font-size:13px;color:#000;background:#fff}}
 </style>
 <style>.tl .abz{position:absolute;top:0;bottom:0;background:rgba(47,111,224,.22);border-left:2px solid #2f6fe0;border-right:2px solid #2f6fe0;pointer-events:none;border-radius:4px}</style>
+<style>
+/* v23: foto al lado del nombre */
+.titulo{display:flex;align-items:center;gap:14px;position:relative}
+.avatar{width:64px;height:64px;min-height:64px;border-radius:50%!important;padding:0;flex:none;overflow:hidden;font-size:26px;line-height:1;background:var(--card);color:var(--ink);border:3px solid var(--acc)!important;display:flex;align-items:center;justify-content:center}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar img[hidden]{display:none}
+@media(max-width:520px){.avatar{width:52px;height:52px;min-height:52px;font-size:22px}}
+.fotomenu{position:absolute;left:0;top:calc(100% + 8px);z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.fotomenu[hidden]{display:none}
+.fotomenu button,.fotomenu label.btn{width:100%;justify-content:flex-start;text-align:left;min-height:44px;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.fotomenu .mut{font-size:12px}
+.selfie{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.selfie[hidden]{display:none}
+.selfie .cam{width:min(78vw,360px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid #fff;background:#000}
+.selfie video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.selfie .fila{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.selfie button{min-height:52px;font-size:17px;padding:0 22px}
+.selfie p{color:#fff;margin:0;text-align:center}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -141,15 +160,28 @@ label.btn:focus-within{outline:3px solid var(--nx);outline-offset:2px}
 @keyframes recp{50%{opacity:.7}}
 </style>
 <header>
-  <div><h1>Tono del Mamo</h1><div class="mut">Detecta el tono y avisa los cambios · funciona sin internet</div><div class="mut" id="appVer" style="font-weight:700">Versión 22 · 11 dic 2026</div></div>
+  <div><div class="titulo"><button type="button" class="avatar" id="fotoBtn" aria-label="Poner una foto al lado del nombre" title="Su foto" aria-expanded="false"><img id="fotoImg" alt="Foto" hidden><span id="fotoIco">📷</span></button>
+    <div class="fotomenu" id="fotoMenu" hidden>
+      <b>Su foto al lado del nombre</b>
+      <button type="button" id="fotoSelfie">🤳 Tomarme una selfie</button>
+      <label class="btn">🖼 Escoger de la galería<input id="fotoFile" type="file" accept="image/*,*/*" hidden></label>
+      <button type="button" id="fotoQuitar" hidden>🗑 Quitar la foto</button>
+      <span class="mut">La foto queda guardada solo en este aparato.</span>
+    </div>
+<h1>Tono del Mamo</h1></div><div class="selfie" id="selfieBox" hidden role="dialog" aria-label="Tomar selfie">
+  <p>Acomode la cara dentro del círculo</p>
+  <div class="cam"><video id="selfieVid" playsinline muted autoplay></video></div>
+  <div class="fila"><button type="button" id="selfieTomar">📸 Tomar foto</button><button type="button" id="selfieCancelar">Cancelar</button></div>
+</div>
+<div class="mut">Detecta el tono y avisa los cambios · funciona sin internet</div><div class="mut" id="appVer" style="font-weight:700">Versión 23 · 11 dic 2026</div></div>
   <div class="src">
     <label class="btn">Agregar canciones<input id="files" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden></label>
     <label class="btn" style="background:var(--card);color:var(--ink);border:1px solid var(--line)" title="Si no aparecen las canciones, busque aquí en todas las carpetas">📂 Buscar en archivos<input id="files2" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.oga,.opus,.flac,.aac,.amr,.3gp,.mp4,.webm,.wma,*/*" multiple hidden></label>
     <button id="micBtn" type="button">🎤 Micrófono</button>
     <button id="recBtn" type="button">⏺ Grabar</button>
-    <button id="instBtn" type="button">⬇ Instalar app</button>
+    <button id="instBtn" type="button" hidden>⬇ Instalar app</button>
     <button id="shareBtn" type="button">Compartir</button>
-    <button id="dlBtn" type="button" title="Descargar e instalar Tono del Mamo en este equipo">📥 Descargar app</button>
+    <button id="dlBtn" type="button" title="Instalar Tono del Mamo en este equipo">📥 Instalar en este equipo</button>
     <button id="updBtn" type="button" title="Buscar y poner la versión más nueva de la app">🔄 Actualizar</button>
     <button id="themeBtn" type="button" title="Cambiar entre modo noche, modo día y automático (como el teléfono)">🌙 Modo noche</button>
   </div>
@@ -378,7 +410,7 @@ ol.chg .tm{font-variant-numeric:tabular-nums;color:var(--mut);margin-right:8px}
     </div>
   </div>
 </section>
-<p class="mut" style="margin-top:8px;text-align:center;font-weight:700">Tono del Mamo · Versión 22</p>
+<p class="mut" style="margin-top:8px;text-align:center;font-weight:700">Tono del Mamo · Versión 23</p>
 <p class="mut" style="margin-top:20px">Con archivo la app escucha la canción completa antes de que suene, por eso avisa cada cambio con la cuenta regresiva. Con micrófono solo puede oír lo que ya sonó: avisa “posible cambio” apenas lo empieza a escuchar y lo confirma en pocos segundos.</p>
 </div>
 
@@ -1155,18 +1187,18 @@ window.__bajarArchivo=async(tip)=>{
   const android=/android/i.test(ua), ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   const yaInstalada=!!window.TonoAndroid || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const b=$('dlBtn'), tip=t=>{ $('iosTip').textContent=t; $('iosTip').hidden=!t; };
-  if(yaInstalada) b.hidden=true;
   b.addEventListener('click',async()=>{
+    if(yaInstalada){ tip(window.TonoAndroid?'Ya está instalada en este teléfono: es esta app. Para ponerla en otro equipo, toque "Compartir" y mándela por WhatsApp.':'Ya está instalada en este equipo: es esta ventana, y también la encuentra en el escritorio o en el menú de inicio. Para ponerla en otro equipo, toque "Compartir" y mande el enlace por WhatsApp.'); return; }
     if(android){ tip('Descargando la app para Android (Tono-del-Mamo.apk). Al terminar, toque el archivo y luego "Instalar". Si el teléfono lo pide, permita instalar apps de esta fuente.'); location.href=APK; return; }
     if(ios){ tip('En iPhone: abra este enlace en Safari, toque Compartir ⬆ y luego "Agregar a inicio". Queda como una app y funciona sin internet.'); return; }
-    if(window.__instEv){ const e=window.__instEv; window.__instEv=null; try{ await e.prompt(); const c=await e.userChoice; tip(c&&c.outcome==='accepted'?'Listo: Tono del Mamo quedó instalada en este equipo. La encuentra en el escritorio o en el menú de inicio.':'Instalación cancelada. Puede volver a tocar "📥 Descargar app" cuando quiera.'); try{ instEv=null; $('instBtn').hidden=true; }catch(x){} return; }catch(x){} }
+    if(window.__instEv){ const e=window.__instEv; window.__instEv=null; try{ await e.prompt(); const c=await e.userChoice; tip(c&&c.outcome==='accepted'?'Listo: Tono del Mamo quedó instalada en este equipo. La encuentra en el escritorio o en el menú de inicio.':'Instalación cancelada. Puede volver a tocar "📥 Instalar en este equipo" cuando quiera.'); try{ instEv=null; $('instBtn').hidden=true; }catch(x){} return; }catch(x){} }
     window.__bajarArchivo(tip);
   });
-  window.addEventListener('appinstalled',()=>{ b.hidden=true; });
+  window.addEventListener('appinstalled',()=>{ tip('Listo: Tono del Mamo quedó instalada en este equipo.'); });
 }
 
 // ---- actualizar la app ----
-{ const APP_VER=22, VER_URL='https://raw.githubusercontent.com/nandysro-creator/tono-del-mamo-apk/main/version.json', APK_URL='https://github.com/nandysro-creator/tono-del-mamo-apk/raw/main/Tono-del-Mamo.apk';
+{ const APP_VER=23, VER_URL='https://raw.githubusercontent.com/nandysro-creator/tono-del-mamo-apk/main/version.json', APK_URL='https://github.com/nandysro-creator/tono-del-mamo-apk/raw/main/Tono-del-Mamo.apk';
   const esAPK=!!window.TonoAndroid, btn=$('updBtn'), msg=t=>{ $('updMsg').textContent=t; $('updMsg').hidden=!t; };
   let nueva=0, ocupado=false;
   const buscar=async()=>{ const r=await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('sin respuesta'); const j=await r.json(); window.__verApk=+j.apk||+j.version||0; return +j.version||0; };
@@ -1176,7 +1208,7 @@ window.__bajarArchivo=async(tip)=>{
     try{ for(const k of await caches.keys()) await caches.delete(k); }catch(e){}
     location.replace(location.pathname+'?v='+v); };
   btn.addEventListener('click',async()=>{ if(ocupado) return;
-    if(nueva>APP_VER){ if(location.protocol==='file:'){ msg('Hay una versión nueva. Se abre la página de la app: toque "📥 Descargar app" para bajar el archivo nuevo y use ese en lugar del anterior.'); window.open('https://tono-del-mamo.pages.dev/','_blank'); return; } if(esAPK){ msg('Abriendo la descarga de la versión '+nueva+'. Al terminar, toque el archivo e instale encima: no se pierden las grabaciones.'); location.href=APK_URL; } else ponerWeb(nueva); return; }
+    if(nueva>APP_VER){ if(location.protocol==='file:'){ msg('Hay una versión nueva. Se abre la página de la app: toque "📥 Instalar en este equipo" para bajar el archivo nuevo y use ese en lugar del anterior.'); window.open('https://tono-del-mamo.pages.dev/','_blank'); return; } if(esAPK){ msg('Abriendo la descarga de la versión '+nueva+'. Al terminar, toque el archivo e instale encima: no se pierden las grabaciones.'); location.href=APK_URL; } else ponerWeb(nueva); return; }
     ocupado=true; btn.textContent='🔄 Buscando…'; msg('Buscando si hay una versión nueva…');
     try{ const v=await buscar();
       if(v>APP_VER){ marcar(v); msg('Hay una versión nueva: Versión '+v+' (usted tiene la '+APP_VER+'). Toque el botón para '+(esAPK?'descargarla.':'ponerla.')); }
@@ -1220,7 +1252,7 @@ window.__bajarArchivo=async(tip)=>{
 // ---- instalar y compartir ----
 const APP_URL='https://tono-del-mamo.pages.dev/';
 let instEv=null;
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instEv=e; window.__instEv=e; $('instBtn').hidden=false; });
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instEv=e; window.__instEv=e; });
 window.addEventListener('appinstalled',()=>{ $('instBtn').hidden=true; });
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(standalone) $('instBtn').hidden=true;
@@ -1456,6 +1488,39 @@ let ultCur=-2; setInterval(()=>{ if(cur!==ultCur){ ultCur=cur; pintarTR(); } pin
 pintarTR(); pintarAB();
 window.__ens={ponerTR,ponerVel,cifrado,yin,AB,get TR(){ return TR; }};
 })();
+
+// ---- v23: foto (selfie o de la galería) al lado del nombre. No toca el análisis ni el sonido ----
+{ const KEY='tonoMamoFoto';
+  const menu=$('fotoMenu'), btn=$('fotoBtn');
+  const poner=d=>{ const si=!!d, im=$('fotoImg'); if(si) im.src=d; else im.removeAttribute('src'); im.hidden=!si; $('fotoIco').hidden=si; $('fotoQuitar').hidden=!si; };
+  const guardar=d=>{ try{ localStorage.setItem(KEY,d); }catch(e){ alert('No hay espacio para guardar la foto en este aparato.'); return false; } return true; };
+  // recorta al centro, cuadrado de 360 px, JPEG liviano (~30 KB)
+  const recortar=(fuente,w,h,espejo)=>{ const s=Math.min(w,h), c=document.createElement('canvas'); c.width=c.height=360; const g=c.getContext('2d');
+    if(espejo){ g.translate(360,0); g.scale(-1,1); }
+    g.drawImage(fuente,(w-s)/2,(h-s)/2,s,s,0,0,360,360); return c.toDataURL('image/jpeg',0.82); };
+  const cerrarMenu=()=>{ menu.hidden=true; btn.setAttribute('aria-expanded','false'); };
+  btn.addEventListener('click',e=>{ e.stopPropagation(); menu.hidden=!menu.hidden; btn.setAttribute('aria-expanded',String(!menu.hidden)); });
+  document.addEventListener('click',e=>{ if(!menu.hidden && !menu.contains(e.target) && e.target!==btn) cerrarMenu(); });
+  $('fotoFile').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; cerrarMenu(); if(!f) return;
+    if(f.type && !f.type.startsWith('image/')){ alert('Ese archivo no es una foto. Escoja una imagen (JPG o PNG).'); return; }
+    const url=URL.createObjectURL(f);
+    try{ const im=new Image(); im.src=url; await im.decode(); const d=recortar(im,im.naturalWidth,im.naturalHeight,false); if(guardar(d)) poner(d); }
+    catch(err){ alert('No se pudo abrir esa foto. Pruebe con otra (JPG o PNG).'); }
+    finally{ URL.revokeObjectURL(url); } });
+  $('fotoQuitar').addEventListener('click',()=>{ try{ localStorage.removeItem(KEY); }catch(e){} poner(''); cerrarMenu(); });
+  // selfie con la cámara del frente, dentro de la app
+  const box=$('selfieBox'), vid=$('selfieVid'); let cam=null;
+  const pararCam=()=>{ if(cam){ cam.getTracks().forEach(t=>t.stop()); cam=null; } vid.srcObject=null; box.hidden=true; };
+  $('fotoSelfie').addEventListener('click',async()=>{ cerrarMenu();
+    try{ cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:720}},audio:false}); }
+    catch(err){ alert('No se pudo abrir la cámara. Dé permiso de cámara a la app, o use "Escoger de la galería".'); return; }
+    vid.srcObject=cam; box.hidden=false; try{ await vid.play(); }catch(e){} });
+  $('selfieTomar').addEventListener('click',()=>{ if(!vid.videoWidth) return; const d=recortar(vid,vid.videoWidth,vid.videoHeight,true); pararCam(); if(guardar(d)) poner(d); });
+  $('selfieCancelar').addEventListener('click',pararCam);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!box.hidden) pararCam(); else cerrarMenu(); } });
+  let ini=''; try{ ini=localStorage.getItem(KEY)||''; }catch(e){} if(ini) poner(ini);
+  window.__foto={poner};
+}
 }
 </script>
 <script>if("serviceWorker" in navigator && window.isSecureContext && location.protocol!=="file:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
